@@ -1,0 +1,17 @@
+[
+  {
+    "cenario": "usuário administrador",
+    "nome": "Ana Administradora",
+    "administrador": "true"
+  },
+  {
+    "cenario": "usuário comum",
+    "nome": "Bruno Comum",
+    "administrador": "false"
+  },
+  {
+    "cenario": "usuário com nome composto",
+    "nome": "Carla Maria de Souza Lima",
+    "administrador": "false"
+  }
+]

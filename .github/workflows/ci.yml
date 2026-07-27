@@ -1,0 +1,64 @@
+name: CI - Testes de API (ServeRest)
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    name: Executar testes de API
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Executar os testes
+        # continue-on-error garante que o relatório seja gerado mesmo com testes falhando.
+        continue-on-error: true
+        id: tests
+        run: mvn -B test
+
+      - name: Gerar relatório Allure (HTML)
+        if: always()
+        run: mvn -B allure:report
+
+      - name: Publicar allure-results (dados brutos) como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: target/allure-results
+          retention-days: 15
+
+      - name: Publicar relatório Allure (HTML) como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin
+          retention-days: 15
+
+      - name: Publicar relatório do Surefire como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports
+          retention-days: 15
+
+      - name: Falhar o job se algum teste falhou
+        if: steps.tests.outcome == 'failure'
+        run: |
+          echo "Existem testes com falha. Verifique o relatório Allure no artefato."
+          exit 1
