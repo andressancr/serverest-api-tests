@@ -81,9 +81,10 @@ class LoginTest extends BaseTest {
         loginClient.login(Map.of())
                 .then()
                 .statusCode(400)
-                .body("email", equalTo("email não pode ficar em branco"))
-                .body("password", equalTo("password não pode ficar em branco"));
+                .body("email", equalTo("email é obrigatório"))
+                .body("password", equalTo("password é obrigatório"));
     }
 }
+
 
 
